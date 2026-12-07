@@ -41,7 +41,6 @@
             cursor: pointer;
         }
 
-
         /* =========================================
            TOP BAR
         ========================================= */
@@ -147,7 +146,6 @@
             background: #fecaca;
         }
 
-
         /* =========================================
            PAGE
         ========================================= */
@@ -198,7 +196,6 @@
             font-weight: 700;
         }
 
-
         /* =========================================
            WELCOME
         ========================================= */
@@ -235,7 +232,6 @@
 
             font-size: 14px;
         }
-
 
         /* =========================================
            STATS
@@ -290,7 +286,6 @@
             color: #b91c1c;
         }
 
-
         /* =========================================
            MAIN GRID
         ========================================= */
@@ -334,7 +329,6 @@
             margin-bottom: 20px;
         }
 
-
         /* =========================================
            DATE
         ========================================= */
@@ -372,7 +366,6 @@
                 0 0 0 3px
                 rgba(79, 70, 229, 0.10);
         }
-
 
         /* =========================================
            CLASS LIST
@@ -413,8 +406,6 @@
         }
 
         .class-item-name {
-            display: block;
-
             font-size: 15px;
 
             font-weight: 800;
@@ -441,7 +432,6 @@
 
             font-size: 13px;
         }
-
 
         /* =========================================
            REGISTER HEADER
@@ -494,7 +484,6 @@
 
             cursor: not-allowed;
         }
-
 
         /* =========================================
            REGISTER TOOLBAR
@@ -556,7 +545,6 @@
             background: #f1f5f9;
         }
 
-
         /* =========================================
            ATTENDANCE TABLE
         ========================================= */
@@ -612,7 +600,6 @@
 
             margin-top: 3px;
         }
-
 
         /* =========================================
            STATUS BUTTONS
@@ -670,9 +657,8 @@
             background: #f8fafc;
         }
 
-
         /* =========================================
-           EMPTY REGISTER
+           EMPTY
         ========================================= */
 
         .empty-register {
@@ -685,12 +671,12 @@
             font-size: 14px;
         }
 
-
         /* =========================================
-           LOADING
+           LOADING / ERROR
         ========================================= */
 
-        .loading-screen {
+        .loading-screen,
+        .error-screen {
             position: fixed;
 
             inset: 0;
@@ -706,10 +692,11 @@
             z-index: 100;
         }
 
-        .loading-box {
+        .loading-box,
+        .error-box {
             background: #ffffff;
 
-            padding: 35px;
+            padding: 30px;
 
             border-radius: 14px;
 
@@ -722,71 +709,22 @@
                 rgba(15, 23, 42, 0.10);
         }
 
-        .loading-box strong {
-            display: block;
-
-            margin-bottom: 8px;
-
-            font-size: 17px;
-        }
-
-        .loading-box p {
-            color: #64748b;
-
-            font-size: 14px;
-        }
-
-
-        /* =========================================
-           ERROR
-        ========================================= */
-
-        .error-screen {
-            position: fixed;
-
-            inset: 0;
-
-            background: #f5f7fb;
-
-            display: none;
-
-            align-items: center;
-
-            justify-content: center;
-
-            z-index: 110;
-        }
-
-        .error-box {
-            background: #ffffff;
-
-            padding: 30px;
-
-            border-radius: 14px;
-
-            text-align: center;
-
-            width: min(450px, 90%);
-
-            box-shadow:
-                0 10px 40px
-                rgba(15, 23, 42, 0.10);
-        }
-
+        .loading-box strong,
         .error-box strong {
             display: block;
 
-            margin-bottom: 10px;
-
-            color: #b91c1c;
+            margin-bottom: 8px;
         }
 
+        .loading-box p,
         .error-box p {
             color: #64748b;
 
             font-size: 14px;
+        }
 
-            line-height: 1.6;
+        .error-screen {
+            display: none;
         }
 
         .error-box button {
@@ -801,10 +739,7 @@
             padding: 10px 18px;
 
             border-radius: 8px;
-
-            font-weight: 700;
         }
-
 
         /* =========================================
            RESPONSIVE
@@ -822,7 +757,6 @@
             }
 
         }
-
 
         @media (max-width: 700px) {
 
@@ -872,189 +806,37 @@
 
         }
 
-    
-        /* =====================================================
-           FORM MASTER ADD STUDENT
-        ===================================================== */
+    </style>
 
-        .add-student-button {
-            border: 0;
-            background: #172554;
-            color: #ffffff;
-            padding: 10px 15px;
-            border-radius: 8px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
 
-        .add-student-button:hover {
-            background: #1e3a8a;
-        }
-
-        .student-modal {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.55);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            z-index: 100;
-        }
-
-        .student-modal.show {
-            display: flex;
-        }
-
-        .student-modal-card {
-            width: min(820px, 100%);
-            max-height: 90vh;
-            overflow-y: auto;
-            background: #ffffff;
-            border-radius: 16px;
-            padding: 24px;
-            box-shadow: 0 25px 60px rgba(15, 23, 42, 0.22);
-        }
-
-        .student-modal-header {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        .student-modal-header h2 {
-            margin-bottom: 5px;
-        }
-
-        .student-modal-header p {
-            color: #64748b;
-            font-size: 13px;
-        }
-
-        .close-student-modal {
-            border: 0;
-            background: #f1f5f9;
-            color: #475569;
-            width: 36px;
-            height: 36px;
-            border-radius: 8px;
-            font-size: 20px;
-            line-height: 1;
-        }
-
-        .student-modal-form {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 14px;
-        }
-
-        .student-modal-field {
-            min-width: 0;
-        }
-
-        .student-modal-field.full {
-            grid-column: 1 / -1;
-        }
-
-        .student-modal-field label {
-            display: block;
-            font-size: 12px;
-            font-weight: 700;
-            color: #475569;
-            margin-bottom: 6px;
-        }
-
-        .student-modal-field input,
-        .student-modal-field select,
-        .student-modal-field textarea {
-            width: 100%;
-            border: 1px solid #d8dee9;
-            border-radius: 8px;
-            padding: 10px 12px;
-            background: #ffffff;
-            outline: none;
-        }
-
-        .student-modal-field textarea {
-            min-height: 80px;
-            resize: vertical;
-        }
-
-        .student-modal-field input:focus,
-        .student-modal-field select:focus,
-        .student-modal-field textarea:focus {
-            border-color: #4f46e5;
-            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.10);
-        }
-
-        .student-modal-actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            margin-top: 20px;
-        }
-
-        .student-modal-actions button {
-            border: 0;
-            border-radius: 8px;
-            padding: 10px 16px;
-            font-weight: 700;
-        }
-
-        .student-modal-cancel {
-            background: #f1f5f9;
-            color: #475569;
-        }
-
-        .student-modal-submit {
-            background: #172554;
-            color: #ffffff;
-        }
-
-        .student-modal-submit:hover {
-            background: #1e3a8a;
-        }
-
-        .student-modal-note {
-            margin-top: 12px;
-            padding: 10px 12px;
-            border-radius: 8px;
-            background: #eff6ff;
-            color: #1e40af;
-            font-size: 12px;
-        }
-
-        @media (max-width: 650px) {
-            .student-modal-form {
-                grid-template-columns: 1fr;
-            }
-
-            .student-modal-field.full {
-                grid-column: auto;
-            }
-
-            .student-modal-actions {
-                flex-direction: column-reverse;
-            }
-
-            .student-modal-actions button {
-                width: 100%;
-            }
-        }
-
+    <style>
+        .smart-attendance-panel{margin:22px 0;padding:22px;border:1px solid #dbe4f0;border-radius:16px;background:linear-gradient(135deg,#f8fbff,#eef5ff)}
+        .smart-attendance-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+        .smart-attendance-kicker{font-size:11px;font-weight:800;letter-spacing:.12em;color:#2563eb}
+        .smart-attendance-heading h3{font-size:20px;margin:6px 0;color:#172554}
+        .smart-attendance-heading p{font-size:13px;line-height:1.5;color:#64748b;max-width:650px}
+        .smart-attendance-tag{white-space:nowrap;background:#dbeafe;color:#1d4ed8;border-radius:30px;padding:6px 10px;font-size:11px;font-weight:800}
+        .smart-attendance-actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+        .smart-primary-button,.smart-secondary-button{border:0;border-radius:9px;padding:11px 15px;font-weight:700;font-size:13px}
+        .smart-primary-button{background:#1d4ed8;color:white}.smart-primary-button:disabled,.smart-secondary-button:disabled{opacity:.45;cursor:not-allowed}
+        .smart-secondary-button{background:white;color:#1e293b;border:1px solid #cbd5e1}
+        .student-qr-reader{max-width:520px;min-height:80px;margin:auto;overflow:hidden;border-radius:12px;background:#0f172a}
+        .student-qr-reader video{border-radius:10px}
+        .scanner-placeholder{padding:28px 15px;text-align:center;color:#cbd5e1;font-size:13px}
+        .scanner-message{margin-top:12px;font-size:13px;color:#475569;text-align:center}
+        .student-scan-result{margin:14px auto 0;max-width:520px;padding:13px 16px;border-radius:10px;background:#dcfce7;color:#166534;font-weight:700;text-align:center}
+        @media(max-width:600px){.smart-attendance-panel{padding:15px}.smart-attendance-heading{display:block}.smart-attendance-tag{display:inline-block;margin-top:10px}.smart-attendance-actions>*{flex:1 1 100%}}
+        @media print{body *{visibility:hidden}.qr-print-area,.qr-print-area *{visibility:visible}.qr-print-area{position:absolute;left:0;top:0;width:100%;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.qr-student-card{break-inside:avoid;border:1px solid #bbb;padding:16px;text-align:center;border-radius:8px}.qr-student-card img{width:130px;height:130px}}
     </style>
 
 </head>
 
-
 <body>
 
 
-<!-- =====================================================
-     LOADING SCREEN
-===================================================== -->
+<!-- ================================================
+     LOADING
+================================================ -->
 
 <div
     id="loadingScreen"
@@ -1068,7 +850,7 @@
         </strong>
 
         <p>
-            Connecting your account and assigned class...
+            Please wait...
         </p>
 
     </div>
@@ -1076,9 +858,9 @@
 </div>
 
 
-<!-- =====================================================
-     ERROR SCREEN
-===================================================== -->
+<!-- ================================================
+     ERROR
+================================================ -->
 
 <div
     id="errorScreen"
@@ -1096,7 +878,6 @@
         </p>
 
         <button
-            type="button"
             onclick="location.reload()"
         >
             Try Again
@@ -1107,9 +888,9 @@
 </div>
 
 
-<!-- =====================================================
+<!-- ================================================
      TOP BAR
-===================================================== -->
+================================================ -->
 
 <header class="topbar">
 
@@ -1145,7 +926,6 @@
 
         <button
             id="logoutButton"
-            type="button"
             class="logout-button"
         >
             Logout
@@ -1156,16 +936,12 @@
 </header>
 
 
-<!-- =====================================================
-     MAIN PAGE
-===================================================== -->
+<!-- ================================================
+     MAIN
+================================================ -->
 
 <main class="page">
 
-
-    <!-- =================================================
-         PAGE HEADING
-    ================================================== -->
 
     <div class="page-heading">
 
@@ -1182,31 +958,19 @@
         </div>
 
 
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-
-            <button
-                id="addStudentButton"
-                class="add-student-button"
-                type="button"
-            >
-                + Add Student
-            </button>
-
-                <div
-                id="organizationName"
-                class="organization-badge"
-            >
-                Organization
-            </div>
-
+        <div
+            id="organizationName"
+            class="organization-badge"
+        >
+            Organization
         </div>
 
     </div>
 
 
-    <!-- =================================================
+    <!-- ============================================
          WELCOME
-    ================================================== -->
+    ============================================= -->
 
     <section class="welcome-card">
 
@@ -1215,18 +979,17 @@
         </h2>
 
         <p>
-            Your assigned class will appear automatically after login.
+            Select your assigned class below to open the attendance register.
         </p>
 
     </section>
 
 
-    <!-- =================================================
-         STATISTICS
-    ================================================== -->
+    <!-- ============================================
+         STATS
+    ============================================= -->
 
     <section class="stats">
-
 
         <div class="stat-card">
 
@@ -1279,20 +1042,19 @@
 
         </div>
 
-
     </section>
 
 
-    <!-- =================================================
-         MAIN CONTENT
-    ================================================== -->
+    <!-- ============================================
+         MAIN GRID
+    ============================================= -->
 
     <section class="main-grid">
 
 
-        <!-- =============================================
-             MY CLASSES
-        ============================================== -->
+        <!-- ========================================
+             ASSIGNED CLASSES
+        ========================================= -->
 
         <div class="card">
 
@@ -1307,9 +1069,7 @@
 
             <div class="date-group">
 
-                <label
-                    for="attendanceDate"
-                >
+                <label for="attendanceDate">
                     Attendance Date
                 </label>
 
@@ -1327,9 +1087,7 @@
             >
 
                 <div class="no-classes">
-
-                    Loading assigned classes...
-
+                    Loading classes...
                 </div>
 
             </div>
@@ -1337,15 +1095,13 @@
         </div>
 
 
-        <!-- =============================================
+        <!-- ========================================
              ATTENDANCE REGISTER
-        ============================================== -->
+        ========================================= -->
 
         <div class="card">
 
-
             <div class="register-header">
-
 
                 <div class="register-title">
 
@@ -1354,7 +1110,7 @@
                     </h2>
 
                     <p id="registerDescription">
-                        Your assigned class will open automatically.
+                        Select one of your classes to open the attendance register.
                     </p>
 
                 </div>
@@ -1362,27 +1118,20 @@
 
                 <button
                     id="saveAttendanceButton"
-                    type="button"
                     class="save-button"
                     disabled
                 >
                     Save Attendance
                 </button>
 
-
             </div>
 
-
-            <!-- =========================================
-                 REGISTER TOOLBAR
-            ========================================== -->
 
             <div
                 id="registerToolbar"
                 class="register-toolbar"
                 style="display:none;"
             >
-
 
                 <div
                     id="toolbarInfo"
@@ -1394,33 +1143,50 @@
 
                 <div class="mark-all">
 
-
                     <button
-                        id="markAllPresent"
                         type="button"
                         class="mark-button"
+                        id="markAllPresent"
                     >
                         Mark All Present
                     </button>
 
-
                     <button
-                        id="markAllAbsent"
                         type="button"
                         class="mark-button"
+                        id="markAllAbsent"
                     >
                         Mark All Absent
                     </button>
-
 
                 </div>
 
             </div>
 
 
-            <!-- =========================================
-                 ATTENDANCE REGISTER
-            ========================================== -->
+            <!-- ========================================
+                 VIRELLO STUDENT QR SMART ATTENDANCE
+            ========================================= -->
+            <section class="smart-attendance-panel" aria-labelledby="smartAttendanceTitle">
+                <div class="smart-attendance-heading">
+                    <div>
+                        <span class="smart-attendance-kicker">VIRELLO SMART ATTENDANCE</span>
+                        <h3 id="smartAttendanceTitle">Scan student ID cards</h3>
+                        <p>Choose a class above, then use this device camera to scan each student's printed QR card.</p>
+                    </div>
+                    <span class="smart-attendance-tag">Pilot feature</span>
+                </div>
+                <div class="smart-attendance-actions">
+                    <button type="button" id="startStudentScanner" class="smart-primary-button" disabled>Open camera scanner</button>
+                    <button type="button" id="stopStudentScanner" class="smart-secondary-button" disabled>Stop scanner</button>
+                    <button type="button" id="printStudentQrCards" class="smart-secondary-button" disabled>Print class QR cards</button>
+                </div>
+                <div id="studentQrReader" class="student-qr-reader" aria-live="polite">
+                    <div class="scanner-placeholder">Select a class to prepare the scanner.</div>
+                </div>
+                <div id="studentScannerMessage" class="scanner-message" role="status">Students do not need a phone. They only need their printed Virello ID card.</div>
+                <div id="studentScanResult" class="student-scan-result" hidden></div>
+            </section>
 
             <div
                 id="attendanceRegister"
@@ -1428,163 +1194,29 @@
 
                 <div class="empty-register">
 
-                    Loading your assigned class...
+                    Select a class to view its students.
 
                 </div>
 
             </div>
 
-
         </div>
 
-
     </section>
-
 
 </main>
 
 
-
-<!-- =====================================================
-     ADD STUDENT MODAL
-===================================================== -->
-
-<div
-    id="studentModal"
-    class="student-modal"
-    aria-hidden="true"
->
-    <div class="student-modal-card">
-
-        <div class="student-modal-header">
-
-            <div>
-                <h2>Add Student</h2>
-                <p id="studentModalClass">
-                    Select one of your assigned classes first.
-                </p>
-            </div>
-
-            <button
-                id="closeStudentModal"
-                class="close-student-modal"
-                type="button"
-                aria-label="Close"
-            >
-                ×
-            </button>
-
-        </div>
-
-        <form id="formMasterStudentForm">
-
-            <div class="student-modal-form">
-
-                <div class="student-modal-field">
-                    <label for="fmStudentId">Student ID</label>
-                    <input
-                        id="fmStudentId"
-                        type="text"
-                        required
-                        autocomplete="off"
-                        placeholder="Enter student ID"
-                    >
-                </div>
-
-                <div class="student-modal-field">
-                    <label for="fmStudentName">Full Name</label>
-                    <input
-                        id="fmStudentName"
-                        type="text"
-                        required
-                        autocomplete="name"
-                        placeholder="Enter student's full name"
-                    >
-                </div>
-
-                <div class="student-modal-field">
-                    <label for="fmStudentDob">Date of Birth</label>
-                    <input
-                        id="fmStudentDob"
-                        type="date"
-                        required
-                    >
-                </div>
-
-                <div class="student-modal-field">
-                    <label for="fmStudentGender">Gender</label>
-                    <select id="fmStudentGender" required>
-                        <option value="">Select gender</option>
-                        <option value="male">Male</option>
-                        <option value="female">Female</option>
-                    </select>
-                </div>
-
-                <div class="student-modal-field full">
-                    <label for="fmStudentAddress">Address</label>
-                    <textarea
-                        id="fmStudentAddress"
-                        required
-                        placeholder="Enter student's address"
-                    ></textarea>
-                </div>
-
-                <div class="student-modal-field">
-                    <label for="fmParentTelephone">Parent Telephone</label>
-                    <input
-                        id="fmParentTelephone"
-                        type="tel"
-                        required
-                        autocomplete="tel"
-                        placeholder="Enter parent telephone"
-                    >
-                </div>
-
-            </div>
-
-            <div class="student-modal-note">
-                This student will be added directly to your selected assigned class.
-                The administrator's class assignment system remains unchanged.
-            </div>
-
-            <div class="student-modal-actions">
-
-                <button
-                    id="cancelStudentModal"
-                    class="student-modal-cancel"
-                    type="button"
-                >
-                    Cancel
-                </button>
-
-                <button
-                    id="saveFormMasterStudent"
-                    class="student-modal-submit"
-                    type="submit"
-                >
-                    + Add Student
-                </button>
-
-            </div>
-
-        </form>
-
-    </div>
-</div>
-
-<!-- =====================================================
-     JAVASCRIPT
-===================================================== -->
-
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script
     type="module"
     src="js/form-master.js"
 ></script>
-<script
+ <script
     type="module"
     src="js/virello-form-master-timetable.js"
 ></script>
-
 
 
 </body>
