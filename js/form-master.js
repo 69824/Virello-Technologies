@@ -3351,26 +3351,63 @@ async function handleStudentQrScan(decodedText) {
 }
 
 async function printSelectedClassQrCards() {
-    if (!selectedClass || !selectedStudents.length) return;
+    if (!selectedClass || !selectedStudents.length) {
+        setStudentScannerMessage("Select a class with registered students first.", true);
+        return;
+    }
     try {
         await ensureStudentQrTokens();
         const printWindow = window.open("", "_blank");
         if (!printWindow) {
-            setStudentScannerMessage("Allow pop-ups for Virello to print student QR cards.", true);
+            setStudentScannerMessage("Allow pop-ups for Virello to print student ID cards.", true);
             return;
         }
+        const escapeHtml = value => String(value ?? "").replace(/[&<>\"']/g, character => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[character]));
+        const schoolName = currentOrganization?.name || currentOrganization?.organizationName || "Your School";
         const cards = selectedStudents.map(student => ({
             name: student.fullName || "Student",
-            studentId: student.studentId || "",
-            className: student.className || selectedClass.className,
+            studentId: student.studentId || student.id || "",
+            className: student.className || selectedClass.className || "",
             qr: `VIRELLO-STUDENT:${student.qrAttendanceToken}`
         }));
-        printWindow.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Virello Student QR Cards</title><style>body{font-family:Arial,sans-serif;padding:18px;color:#172033}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{border:1px solid #cbd5e1;border-radius:12px;padding:14px;display:flex;align-items:center;gap:14px;break-inside:avoid}.qr{width:112px;height:112px;flex:none}.name{font-size:17px;font-weight:700;margin-bottom:6px}.meta{font-size:12px;color:#475569;margin:4px 0}.brand{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#1d4ed8;margin-bottom:8px}@media print{body{padding:0}.cards{gap:8px}.card{border:1px solid #888}}</style></head><body><h2>Virello Student ID Cards — ${String(selectedClass.className).replace(/[&<>"']/g, "")}</h2><div class="cards">${cards.map((card,index)=>`<div class="card"><div class="qr" id="qr-${index}"></div><div><div class="brand">VIRELLO TECHNOLOGIES</div><div class="name">${String(card.name).replace(/[&<>"']/g, "")}</div><div class="meta">Student ID: ${String(card.studentId).replace(/[&<>"']/g, "")}</div><div class="meta">Class: ${String(card.className).replace(/[&<>"']/g, "")}</div><div class="meta">Student Attendance ID</div></div></div>`).join("")}</div><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>const qrValues=${JSON.stringify(cards.map(card => card.qr))};qrValues.forEach((value,i)=>new QRCode(document.getElementById('qr-'+i),{text:value,width:112,height:112,correctLevel:QRCode.CorrectLevel.M}));window.onload=()=>setTimeout(()=>window.print(),700);<\/script></body></html>`);
+        const cardMarkup = cards.map((card, index) => `
+            <article class="id-card">
+                <header class="card-header">
+                    <div class="brand-mark">V</div>
+                    <div class="brand-copy"><strong>VIRELLO TECHNOLOGIES</strong><small>SMART SCHOOL MANAGEMENT</small></div>
+                    <div class="school-name">${escapeHtml(schoolName)}</div>
+                </header>
+                <div class="gold-rule"></div>
+                <div class="card-title">STUDENT ID CARD</div>
+                <main class="card-content">
+                    <section class="student-details">
+                        <div class="field-label">STUDENT NAME</div>
+                        <div class="student-name">${escapeHtml(card.name)}</div>
+                        <div class="detail-row"><span>CLASS</span><strong>${escapeHtml(card.className)}</strong></div>
+                        <div class="detail-row"><span>STUDENT ID</span><strong>${escapeHtml(card.studentId)}</strong></div>
+                        <div class="motto">LEARN&nbsp; • &nbsp;GROW&nbsp; • &nbsp;EXCEL</div>
+                    </section>
+                    <section class="qr-panel">
+                        <div class="qr-box"><div class="qr-code" id="student-qr-${index}"></div></div>
+                        <strong>SCAN FOR ATTENDANCE</strong><small>Keep this card safe</small>
+                    </section>
+                </main>
+                <footer class="card-footer">POWERED BY VIRELLO TECHNOLOGIES</footer>
+            </article>`).join("");
+        const qrValues = JSON.stringify(cards.map(card => card.qr));
+        printWindow.document.open();
+        printWindow.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Virello Student ID Cards</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:12mm;background:#eef2f7;color:#111827;font-family:Arial,Helvetica,sans-serif}.print-heading{max-width:180mm;margin:0 auto 8mm;color:#172554;font-size:15px;font-weight:700}.cards{display:grid;grid-template-columns:repeat(2,85.6mm);justify-content:center;gap:7mm}.id-card{width:85.6mm;height:54mm;overflow:hidden;position:relative;background:#fff;border:.35mm solid #cbd5e1;border-radius:3mm;box-shadow:0 1mm 3mm rgba(15,23,42,.12);break-inside:avoid;page-break-inside:avoid}.card-header{height:12mm;padding:1.8mm 2.5mm;display:flex;align-items:center;gap:1.8mm;color:white;background:#08275c}.brand-mark{width:7mm;height:7mm;flex:none;display:grid;place-items:center;border:.45mm solid #fbbf24;border-radius:50%;color:#fbbf24;font-size:15pt;font-weight:900}.brand-copy{min-width:0}.brand-copy strong{display:block;font-size:7.2pt;letter-spacing:.25px;white-space:nowrap}.brand-copy small{display:block;margin-top:.7mm;color:#dbeafe;font-size:4.5pt;letter-spacing:.35px}.school-name{margin-left:auto;max-width:31mm;text-align:right;font-size:6pt;line-height:1.15;font-weight:700}.gold-rule{height:1.2mm;background:#fbbf24}.card-title{margin:1.4mm 0 .5mm;text-align:center;color:#08275c;font-size:7pt;font-weight:900;letter-spacing:1px}.card-content{display:flex;align-items:center;gap:2mm;padding:1mm 2.8mm 0;height:31mm}.student-details{flex:1;min-width:0}.field-label{color:#64748b;font-size:5pt;font-weight:800;letter-spacing:.8px}.student-name{margin:1mm 0 2mm;color:#111827;font-size:10pt;line-height:1.05;font-weight:800;overflow-wrap:anywhere}.detail-row{display:flex;flex-direction:column;gap:.4mm;margin:1.2mm 0}.detail-row span{color:#64748b;font-size:4.6pt;font-weight:800;letter-spacing:.5px}.detail-row strong{color:#172554;font-size:7pt}.motto{margin-top:2mm;color:#173b78;font-size:5pt;font-weight:900;letter-spacing:.3px}.qr-panel{width:26mm;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8mm;padding:1.2mm;border:.35mm solid #0b2c63;border-radius:2mm;color:#08275c;text-align:center}.qr-box{width:21mm;height:21mm;display:grid;place-items:center;background:#fff}.qr-code,.qr-code img,.qr-code canvas{width:21mm!important;height:21mm!important;display:block}.qr-panel strong{font-size:5pt;line-height:1.1}.qr-panel small{color:#64748b;font-size:4.2pt}.card-footer{position:absolute;bottom:0;left:0;right:0;height:5mm;display:grid;place-items:center;color:white;background:#08275c;font-size:5pt;font-weight:800;letter-spacing:.7px}@page{size:A4 portrait;margin:10mm}@media print{body{padding:0;background:white}.print-heading{display:none}.cards{gap:5mm}.id-card{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}}@media screen and (max-width:700px){body{padding:10px}.cards{grid-template-columns:1fr;justify-items:center}}
+</style></head><body><div class="print-heading">Virello Student ID Cards — ${escapeHtml(selectedClass.className)} (${cards.length} students)</div><div class="cards">${cardMarkup}</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>const qrValues=${qrValues};function buildQRCodes(){if(!window.QRCode){document.body.insertAdjacentHTML("afterbegin",'<p style="color:#b91c1c;font-family:Arial">QR library did not load. Check your internet connection and try again.</p>');return;}qrValues.forEach((value,index)=>{new QRCode(document.getElementById("student-qr-"+index),{text:value,width:260,height:260,correctLevel:QRCode.CorrectLevel.H});});setTimeout(()=>window.print(),900);}window.addEventListener("load",buildQRCodes);<\/script></body></html>`);
         printWindow.document.close();
-        setStudentScannerMessage(`Prepared ${cards.length} QR cards for ${selectedClass.className}.`);
+        setStudentScannerMessage(`Prepared ${cards.length} Virello ID cards for ${selectedClass.className}.`);
     } catch (error) {
         console.error("QR card generation error:", error);
-        setStudentScannerMessage(error.message || "Could not generate QR cards.", true);
+        setStudentScannerMessage(error.message || "Could not generate student ID cards.", true);
     }
 }
 
