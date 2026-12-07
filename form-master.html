@@ -808,6 +808,27 @@
 
     </style>
 
+
+    <style>
+        .smart-attendance-panel{margin:22px 0;padding:22px;border:1px solid #dbe4f0;border-radius:16px;background:linear-gradient(135deg,#f8fbff,#eef5ff)}
+        .smart-attendance-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+        .smart-attendance-kicker{font-size:11px;font-weight:800;letter-spacing:.12em;color:#2563eb}
+        .smart-attendance-heading h3{font-size:20px;margin:6px 0;color:#172554}
+        .smart-attendance-heading p{font-size:13px;line-height:1.5;color:#64748b;max-width:650px}
+        .smart-attendance-tag{white-space:nowrap;background:#dbeafe;color:#1d4ed8;border-radius:30px;padding:6px 10px;font-size:11px;font-weight:800}
+        .smart-attendance-actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+        .smart-primary-button,.smart-secondary-button{border:0;border-radius:9px;padding:11px 15px;font-weight:700;font-size:13px}
+        .smart-primary-button{background:#1d4ed8;color:white}.smart-primary-button:disabled,.smart-secondary-button:disabled{opacity:.45;cursor:not-allowed}
+        .smart-secondary-button{background:white;color:#1e293b;border:1px solid #cbd5e1}
+        .student-qr-reader{max-width:520px;min-height:80px;margin:auto;overflow:hidden;border-radius:12px;background:#0f172a}
+        .student-qr-reader video{border-radius:10px}
+        .scanner-placeholder{padding:28px 15px;text-align:center;color:#cbd5e1;font-size:13px}
+        .scanner-message{margin-top:12px;font-size:13px;color:#475569;text-align:center}
+        .student-scan-result{margin:14px auto 0;max-width:520px;padding:13px 16px;border-radius:10px;background:#dcfce7;color:#166534;font-weight:700;text-align:center}
+        @media(max-width:600px){.smart-attendance-panel{padding:15px}.smart-attendance-heading{display:block}.smart-attendance-tag{display:inline-block;margin-top:10px}.smart-attendance-actions>*{flex:1 1 100%}}
+        @media print{body *{visibility:hidden}.qr-print-area,.qr-print-area *{visibility:visible}.qr-print-area{position:absolute;left:0;top:0;width:100%;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.qr-student-card{break-inside:avoid;border:1px solid #bbb;padding:16px;text-align:center;border-radius:8px}.qr-student-card img{width:130px;height:130px}}
+    </style>
+
 </head>
 
 <body>
@@ -1143,6 +1164,30 @@
             </div>
 
 
+            <!-- ========================================
+                 VIRELLO STUDENT QR SMART ATTENDANCE
+            ========================================= -->
+            <section class="smart-attendance-panel" aria-labelledby="smartAttendanceTitle">
+                <div class="smart-attendance-heading">
+                    <div>
+                        <span class="smart-attendance-kicker">VIRELLO SMART ATTENDANCE</span>
+                        <h3 id="smartAttendanceTitle">Scan student ID cards</h3>
+                        <p>Choose a class above, then use this device camera to scan each student's printed QR card.</p>
+                    </div>
+                    <span class="smart-attendance-tag">Pilot feature</span>
+                </div>
+                <div class="smart-attendance-actions">
+                    <button type="button" id="startStudentScanner" class="smart-primary-button" disabled>Open camera scanner</button>
+                    <button type="button" id="stopStudentScanner" class="smart-secondary-button" disabled>Stop scanner</button>
+                    <button type="button" id="printStudentQrCards" class="smart-secondary-button" disabled>Print class QR cards</button>
+                </div>
+                <div id="studentQrReader" class="student-qr-reader" aria-live="polite">
+                    <div class="scanner-placeholder">Select a class to prepare the scanner.</div>
+                </div>
+                <div id="studentScannerMessage" class="scanner-message" role="status">Students do not need a phone. They only need their printed Virello ID card.</div>
+                <div id="studentScanResult" class="student-scan-result" hidden></div>
+            </section>
+
             <div
                 id="attendanceRegister"
             >
@@ -1162,6 +1207,8 @@
 </main>
 
 
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script
     type="module"
     src="js/form-master.js"
