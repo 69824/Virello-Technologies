@@ -162,6 +162,19 @@ const logoutButton =
     document.getElementById("logoutButton");
 
 /* =========================================================
+   STUDENT QR SMART ATTENDANCE
+========================================================= */
+const startStudentScannerButton = document.getElementById("startStudentScanner");
+const stopStudentScannerButton = document.getElementById("stopStudentScanner");
+const printStudentQrCardsButton = document.getElementById("printStudentQrCards");
+const studentQrReader = document.getElementById("studentQrReader");
+const studentScannerMessage = document.getElementById("studentScannerMessage");
+const studentScanResult = document.getElementById("studentScanResult");
+let studentQrScanner = null;
+let studentScanBusy = false;
+let lastScannedToken = "";
+
+/* =========================================================
    FORM MASTER ADD STUDENT
 ========================================================= */
 
@@ -1402,6 +1415,9 @@ async function selectClass(
     classItem
 ) {
 
+    // Stop an active camera session before switching class context.
+    await stopStudentQrScanner();
+
     console.log(
         "📚 Selecting class:",
         classItem.className
@@ -1573,6 +1589,9 @@ async function loadStudents() {
         "👨‍🎓 Students loaded:",
         selectedStudents.length
     );
+
+    if (startStudentScannerButton) startStudentScannerButton.disabled = selectedStudents.length === 0;
+    if (printStudentQrCardsButton) printStudentQrCardsButton.disabled = selectedStudents.length === 0;
 
 }
 
@@ -2236,6 +2255,7 @@ if (saveAttendanceButton) {
             saveAttendanceButton.textContent =
                 "Saving Attendance...";
 
+            window.virelloAttendanceSaveInProgress = true;
 
             try {
 
@@ -2612,6 +2632,8 @@ if (saveAttendanceButton) {
             }
 
             finally {
+
+                window.virelloAttendanceSaveInProgress = false;
 
                 saveAttendanceButton.disabled =
                     false;
@@ -3185,6 +3207,176 @@ if (logoutButton) {
 
 }
 
+
+/* =========================================================
+   STUDENT QR SMART ATTENDANCE
+   Pilot implementation: scans a random QR token stored on
+   the existing student document and uses the existing
+   Form Master attendance save workflow.
+========================================================= */
+
+function setStudentScannerMessage(message, isError = false) {
+    if (!studentScannerMessage) return;
+    studentScannerMessage.textContent = message;
+    studentScannerMessage.style.color = isError ? "#b91c1c" : "#475569";
+}
+
+function createStudentQrToken() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID().replaceAll("-", "");
+    }
+    const bytes = new Uint8Array(24);
+    window.crypto.getRandomValues(bytes);
+    return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function ensureStudentQrTokens() {
+    if (!selectedStudents.length) throw new Error("Select a class with registered students first.");
+    setStudentScannerMessage("Preparing secure QR codes for this class...");
+    for (const student of selectedStudents) {
+        if (!student.qrAttendanceToken) {
+            const token = createStudentQrToken();
+            await updateDoc(doc(db, "students", student.id), {
+                qrAttendanceToken: token,
+                qrAttendanceTokenCreatedAt: serverTimestamp(),
+                updatedAt: serverTimestamp()
+            });
+            student.qrAttendanceToken = token;
+        }
+    }
+}
+
+async function startStudentQrScanner() {
+    if (!selectedClass || !selectedStudents.length) {
+        setStudentScannerMessage("Select a class before opening the scanner.", true);
+        return;
+    }
+    if (!window.Html5Qrcode) {
+        setStudentScannerMessage("The camera scanner library could not load. Check your internet connection and reload the page.", true);
+        return;
+    }
+    try {
+        await ensureStudentQrTokens();
+        if (!studentQrScanner) studentQrScanner = new window.Html5Qrcode("studentQrReader");
+        startStudentScannerButton.disabled = true;
+        stopStudentScannerButton.disabled = false;
+        setStudentScannerMessage("Camera starting. Allow camera access when your browser asks.");
+        await studentQrScanner.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: { width: 230, height: 230 }, aspectRatio: 1.0 },
+            async decodedText => await handleStudentQrScan(decodedText),
+            () => {}
+        );
+        setStudentScannerMessage("Scanner is ready. Hold one student's QR card in front of the camera.");
+    } catch (error) {
+        console.error("Student QR scanner start error:", error);
+        setStudentScannerMessage(error.message || "Unable to start the camera. Check browser camera permission and HTTPS hosting.", true);
+        startStudentScannerButton.disabled = false;
+        stopStudentScannerButton.disabled = true;
+    }
+}
+
+async function stopStudentQrScanner() {
+    try {
+        if (studentQrScanner && studentQrScanner.isScanning) {
+            await studentQrScanner.stop();
+            await studentQrScanner.clear();
+        }
+    } catch (error) {
+        console.warn("Scanner stop warning:", error);
+    }
+    if (startStudentScannerButton) startStudentScannerButton.disabled = selectedStudents.length === 0;
+    if (stopStudentScannerButton) stopStudentScannerButton.disabled = true;
+    setStudentScannerMessage("Scanner stopped.");
+}
+
+async function handleStudentQrScan(decodedText) {
+    if (studentScanBusy || !selectedClass) return;
+    const prefix = "VIRELLO-STUDENT:";
+    if (!decodedText || !decodedText.startsWith(prefix)) {
+        setStudentScannerMessage("This is not a Virello student attendance QR card.", true);
+        return;
+    }
+    const token = decodedText.slice(prefix.length).trim();
+    if (!token || token === lastScannedToken) return;
+    const student = selectedStudents.find(item => item.qrAttendanceToken === token);
+    if (!student) {
+        setStudentScannerMessage("This student is not in the currently selected class. Select the correct class and scan again.", true);
+        return;
+    }
+    const today = new Date();
+    const localDate = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
+    if (attendanceDateInput && attendanceDateInput.value !== localDate) {
+        setStudentScannerMessage("QR check-in is only enabled for today's attendance. Change the register date to today.", true);
+        return;
+    }
+    const savedRecord = existingAttendance[student.id];
+    const existingStatus = savedRecord ? normalizeStatus(savedRecord.status) : "not_recorded";
+    if (existingStatus === "present" || existingStatus === "late") {
+        lastScannedToken = token;
+        setStudentScannerMessage(`${student.fullName} has already been recorded as ${existingStatus}.`, true);
+        return;
+    }
+    studentScanBusy = true;
+    lastScannedToken = token;
+    try {
+        attendanceMap[student.id] = "present";
+        renderAttendanceRegister();
+        updateToolbarInfo();
+        updateStatistics();
+        if (studentScanResult) {
+            studentScanResult.hidden = false;
+            studentScanResult.textContent = `✓ ${student.fullName} · ${selectedClass.className} · PRESENT`;
+        }
+        setStudentScannerMessage(`Recording attendance for ${student.fullName}...`);
+        if (saveAttendanceButton) saveAttendanceButton.click();
+        // Wait for the existing attendance save workflow (including parent
+        // alerts) to finish before accepting another card.
+        const waitForAttendanceSave = () => {
+            if (window.virelloAttendanceSaveInProgress) {
+                window.setTimeout(waitForAttendanceSave, 250);
+                return;
+            }
+            studentScanBusy = false;
+            lastScannedToken = "";
+            setStudentScannerMessage("Ready for the next student. Hold the next QR card in front of the camera.");
+        };
+        window.setTimeout(waitForAttendanceSave, 250);
+    } catch (error) {
+        studentScanBusy = false;
+        lastScannedToken = "";
+        console.error("Student QR attendance error:", error);
+        setStudentScannerMessage("Could not record this scan. Please use the manual register and try again.", true);
+    }
+}
+
+async function printSelectedClassQrCards() {
+    if (!selectedClass || !selectedStudents.length) return;
+    try {
+        await ensureStudentQrTokens();
+        const printWindow = window.open("", "_blank");
+        if (!printWindow) {
+            setStudentScannerMessage("Allow pop-ups for Virello to print student QR cards.", true);
+            return;
+        }
+        const cards = selectedStudents.map(student => ({
+            name: student.fullName || "Student",
+            studentId: student.studentId || "",
+            className: student.className || selectedClass.className,
+            qr: `VIRELLO-STUDENT:${student.qrAttendanceToken}`
+        }));
+        printWindow.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Virello Student QR Cards</title><style>body{font-family:Arial,sans-serif;padding:18px;color:#172033}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{border:1px solid #cbd5e1;border-radius:12px;padding:14px;display:flex;align-items:center;gap:14px;break-inside:avoid}.qr{width:112px;height:112px;flex:none}.name{font-size:17px;font-weight:700;margin-bottom:6px}.meta{font-size:12px;color:#475569;margin:4px 0}.brand{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#1d4ed8;margin-bottom:8px}@media print{body{padding:0}.cards{gap:8px}.card{border:1px solid #888}}</style></head><body><h2>Virello Student ID Cards — ${String(selectedClass.className).replace(/[&<>"']/g, "")}</h2><div class="cards">${cards.map((card,index)=>`<div class="card"><div class="qr" id="qr-${index}"></div><div><div class="brand">VIRELLO TECHNOLOGIES</div><div class="name">${String(card.name).replace(/[&<>"']/g, "")}</div><div class="meta">Student ID: ${String(card.studentId).replace(/[&<>"']/g, "")}</div><div class="meta">Class: ${String(card.className).replace(/[&<>"']/g, "")}</div><div class="meta">Student Attendance ID</div></div></div>`).join("")}</div><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>const qrValues=${JSON.stringify(cards.map(card => card.qr))};qrValues.forEach((value,i)=>new QRCode(document.getElementById('qr-'+i),{text:value,width:112,height:112,correctLevel:QRCode.CorrectLevel.M}));window.onload=()=>setTimeout(()=>window.print(),700);<\/script></body></html>`);
+        printWindow.document.close();
+        setStudentScannerMessage(`Prepared ${cards.length} QR cards for ${selectedClass.className}.`);
+    } catch (error) {
+        console.error("QR card generation error:", error);
+        setStudentScannerMessage(error.message || "Could not generate QR cards.", true);
+    }
+}
+
+if (startStudentScannerButton) startStudentScannerButton.addEventListener("click", startStudentQrScanner);
+if (stopStudentScannerButton) stopStudentScannerButton.addEventListener("click", stopStudentQrScanner);
+if (printStudentQrCardsButton) printStudentQrCardsButton.addEventListener("click", printSelectedClassQrCards);
 
 /* =========================================================
    HIDE LOADING
